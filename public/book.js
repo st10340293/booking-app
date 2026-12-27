@@ -1,5 +1,5 @@
 import {
-  api, h, mount, icon, field, setFieldError, toast, errorText, focusHeading, prefersReducedMotion, applyStyle, steps, shopHero, shopBar,
+  api, h, mount, icon, field, setFieldError, toast, errorText, focusHeading, prefersReducedMotion, steps, shopHero, shopBar,
   BRAND, money, fmtTime, fmtLongDate, localDate, addDays, dateParts, longDateFromStr, prettyPhone,
 } from './common.js';
 import { normalisePhone } from '/shared/phone.js';
@@ -27,7 +27,6 @@ async function init() {
     return showProblem(e);
   }
   document.title = `Book at ${S.shop.name}`;
-  applyStyle(S.shop.style);
   mount(app,
     shopHero(S.shop),
     progress.el,

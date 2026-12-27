@@ -51,31 +51,8 @@ const PATHS = {
   scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8l11 9M8.5 16l11-9"/>',
   logout: '<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
-  polish: '<rect x="7" y="11" width="10" height="10" rx="2.5"/><path d="M9.5 11V8h5v3M11 8V3.5h2V8"/>',
-  brush: '<path d="M19 3l2 2-8.5 8.5-2-2z"/><path d="M10.5 11.5c-3 0-4.5 2-4.5 4.2 0 1.6-.8 2.6-2 3.3 3.2 1.2 8 .6 8.5-3.5"/>',
-  palette: '<path d="M12 3a9 9 0 100 18c1.4 0 2-1 1.5-2-.6-1.2.1-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
 };
-
-// ------------------------------------------------------------- styles
-
-/** The looks a shop can pick. Visuals live in themes.css; this is names and small copy differences. */
-export const STYLES = [
-  { id: 'barber', name: 'Barbershop', blurb: 'Dark leather and brass, bold capitals', icon: 'scissors', example: 'Skin fade', theme: '#14120f' },
-  { id: 'salon', name: 'Hair salon', blurb: 'Warm ivory, clay, elegant serif', icon: 'scissors', example: 'Silk press', theme: '#f7f3ec' },
-  { id: 'nails', name: 'Nail shop', blurb: 'Soft blush, berry, rounded and playful', icon: 'polish', example: 'Gel manicure', theme: '#fdf5f3' },
-  { id: 'makeup', name: 'Makeup artist', blurb: 'Paper white, black ink, fine lines', icon: 'brush', example: 'Bridal makeup', theme: '#fbf9f6' },
-];
-const NEUTRAL_THEME = '#f5f4f0';
-
-export const styleInfo = (id) => STYLES.find((s) => s.id === id) ?? STYLES[0];
-
-/** Wear a shop style. Pass null for the neutral look (login, unknown shop). */
-export function applyStyle(id) {
-  const root = document.documentElement;
-  const known = STYLES.find((s) => s.id === id);
-  if (known) root.dataset.style = known.id; else delete root.dataset.style;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', known ? known.theme : NEUTRAL_THEME);
-}
 
 /** Four progress segments. Decorative: the sections themselves carry the meaning. */
 export function steps() {
@@ -236,7 +213,6 @@ const ERROR_TEXT = {
   email_taken: 'That email already has an account. Try logging in.',
   slug_taken: 'That link name is taken. Try another.',
   invalid_slug: 'Use 3 to 41 lowercase letters, numbers or dashes.',
-  invalid_style: 'Choose one of the looks.',
   invalid_image: 'Use a JPG, PNG or WebP photo.',
   too_large: 'That photo is too big. Try a smaller one.',
   invalid_email: 'Enter a valid email address.',

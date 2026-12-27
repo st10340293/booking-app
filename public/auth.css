@@ -21,8 +21,6 @@ main.auth { display: grid; align-content: start; min-height: 100dvh; background:
 .group { border: 0; border-top: 1px solid var(--line-strong); padding: 16px 0 0; margin: 0 0 32px; min-width: 0; }
 .group legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font: var(--display-weight) 1.625rem/1.1 var(--font-display); }
 .group legend + * { clear: both; }
-.group .picker { margin: 0; }
-.group .picker legend { float: left; }
 
 .switch { margin-top: 28px; }
 

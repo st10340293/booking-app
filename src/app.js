@@ -6,7 +6,6 @@ import { normalisePhone } from './phone.js';
 import { hashPassword, verifyPassword, signToken, verifyToken } from './auth.js';
 import { rateLimit } from './ratelimit.js';
 
-const STYLES = ['barber', 'salon', 'nails', 'makeup'];
 const IMAGE_KINDS = ['cover', 'logo'];
 const IMAGE_MAX = 1_500_000;
 // Real file signatures. The Content-Type header alone is not trusted. No SVG on purpose.
@@ -141,7 +140,7 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
 
   app.get('/api/b/:slug', limit(60_000, 120), h(async (req, res) => {
     const [biz] = await query(
-      `select id, name, slug, style, phone_e164, lead_time_min, horizon_days
+      `select id, name, slug, phone_e164, lead_time_min, horizon_days
          from businesses where slug = $1`, [req.params.slug]);
     if (!biz) throw new HttpError(404, 'business_not_found');
     const images = await imageVersions(biz.id);
@@ -151,7 +150,6 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
     res.json({
       name: biz.name,
       slug: biz.slug,
-      style: biz.style,
       images,
       phone: biz.phone_e164,
       leadTimeMin: biz.lead_time_min,
@@ -225,7 +223,7 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
     if (!isUuid(req.params.token)) throw new HttpError(404, 'booking_not_found');
     const [b] = await query(
       `select b.starts_at, b.ends_at, b.status, s.name as service_name, s.price_cents,
-              biz.name as business_name, biz.style as business_style, biz.id as business_id, biz.slug as business_slug, biz.phone_e164 as business_phone, biz.cancel_cutoff_min
+              biz.name as business_name, biz.id as business_id, biz.slug as business_slug, biz.phone_e164 as business_phone, biz.cancel_cutoff_min
          from bookings b
          join services s on s.id = b.service_id
          join businesses biz on biz.id = b.business_id
@@ -238,7 +236,6 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
       business: b.business_name,
       slug: b.business_slug,
       images: await imageVersions(b.business_id),
-      style: b.business_style,
       service: b.service_name,
       priceCents: b.price_cents,
       startsAt: b.starts_at,
@@ -258,12 +255,11 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
   // ------------------------------------------------------------- auth
 
   app.post('/api/auth/register', limit(60_000, 10), h(async (req, res) => {
-    const { email, password, businessName, slug, phone, style = 'barber' } = req.body ?? {};
+    const { email, password, businessName, slug, phone } = req.body ?? {};
     if (typeof email !== 'string' || !EMAIL_RE.test(email) || email.length > 254) throw bad('invalid_email');
     if (typeof password !== 'string' || password.length < 8 || password.length > 200) throw bad('weak_password');
     if (!isText(businessName, 1, 80)) throw bad('invalid_business_name');
     if (typeof slug !== 'string' || !SLUG_RE.test(slug)) throw bad('invalid_slug');
-    if (!STYLES.includes(style)) throw bad('invalid_style');
     let phoneE164 = null;
     if (phone !== undefined && phone !== null && phone !== '') {
       phoneE164 = normalisePhone(phone);
@@ -277,9 +273,9 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
           'insert into owners (email, password_hash) values ($1, $2) returning id',
           [email.toLowerCase(), passwordHash]);
         const b = await c.query(
-          `insert into businesses (owner_id, name, slug, phone_e164, style)
-           values ($1, $2, $3, $4, $5) returning id, slug`,
-          [o.rows[0].id, businessName.trim(), slug, phoneE164, style]);
+          `insert into businesses (owner_id, name, slug, phone_e164)
+           values ($1, $2, $3, $4) returning id, slug`,
+          [o.rows[0].id, businessName.trim(), slug, phoneE164]);
         return { ownerId: o.rows[0].id, businessId: b.rows[0].id, slug: b.rows[0].slug };
       });
       const token = signToken({ sub: out.ownerId, bid: out.businessId }, jwtSecret);
@@ -318,9 +314,9 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
   });
 
   owner.get('/shop', h(async (req, res) => {
-    const [b] = await query('select name, slug, style, phone_e164 from businesses where id = $1', [req.businessId]);
+    const [b] = await query('select name, slug, phone_e164 from businesses where id = $1', [req.businessId]);
     if (!b) throw new HttpError(401, 'unauthorized');
-    res.json({ name: b.name, slug: b.slug, style: b.style, images: await imageVersions(req.businessId), phone: b.phone_e164 });
+    res.json({ name: b.name, slug: b.slug, images: await imageVersions(req.businessId), phone: b.phone_e164 });
   }));
 
   // Raw image body (the browser resizes first). Type is checked from the bytes, not the header.
@@ -341,13 +337,6 @@ export function createApp({ pool, jwtSecret, corsOrigin = '', rateLimits = true 
     if (!IMAGE_KINDS.includes(req.params.kind)) throw bad('invalid_image_kind');
     await query('delete from business_images where business_id = $1 and kind = $2', [req.businessId, req.params.kind]);
     res.json({ images: await imageVersions(req.businessId) });
-  }));
-
-  owner.patch('/shop', h(async (req, res) => {
-    const { style } = req.body ?? {};
-    if (!STYLES.includes(style)) throw bad('invalid_style');
-    await query('update businesses set style = $1 where id = $2', [style, req.businessId]);
-    res.json({ style });
   }));
 
   owner.get('/bookings', h(async (req, res) => {

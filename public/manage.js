@@ -1,5 +1,5 @@
 import {
-  api, h, mount, icon, toast, errorText, focusHeading, applyStyle, shopBar,
+  api, h, mount, icon, toast, errorText, focusHeading, shopBar,
   BRAND, money, fmtTime, fmtLongDate, prettyPhone, statusChip,
 } from './common.js';
 
@@ -24,7 +24,6 @@ async function load() {
 
 function render(b) {
   document.title = `Your booking at ${b.business}`;
-  applyStyle(b.style);
   const closed = b.status !== 'confirmed';
 
   const actions = h('div', { class: 'stack' });

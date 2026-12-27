@@ -1,7 +1,7 @@
 import {
   api, h, mount, icon, field, setFieldError, toast, errorText, focusHeading,
   BRAND, money, fmtTime, fmtShortDate, localDate, addDays, longDateFromStr, toIso, prettyPhone, statusChip,
-  STYLES, styleInfo, applyStyle, logo, imageUrl, prepareImage,
+  logo, imageUrl, prepareImage,
 } from './common.js';
 import { normalisePhone } from '/shared/phone.js';
 
@@ -58,39 +58,18 @@ async function start() {
       h('p', { class: 'submit-row' }, h('button', { class: 'btn secondary', onclick: start }, 'Try again')));
     return focusHeading(app);
   }
-  applyStyle(S.shop.style);
   showApp();
 }
 
 // ------------------------------------------------------------------ auth
-
-/** Radio cards for the four looks. Choosing one wears it straight away, so the owner sees the result. */
-function stylePicker(current, onPick) {
-  const labels = STYLES.map((st) => h('label', { class: `choice pick${st.id === current ? ' is-selected' : ''}` },
-    h('input', { type: 'radio', name: 'style', value: st.id, checked: st.id === current,
-      onchange: () => {
-        for (const l of labels) l.classList.toggle('is-selected', l.querySelector('input').checked);
-        applyStyle(st.id);
-        onPick(st.id);
-      } }),
-    h('span', { class: 'sw', 'data-for': st.id, 'aria-hidden': 'true' }),
-    h('span', { class: 'choice-main' },
-      h('span', { class: 'choice-title' }, st.name),
-      h('span', { class: 'choice-sub' }, st.blurb))));
-  return h('fieldset', { class: 'picker' }, h('legend', null, 'Pick a look'), labels);
-}
 
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 41).replace(/-+$/, '');
 
 function showAuth(mode) {
   const registering = mode === 'register';
   document.title = registering ? `Create your booking page · ${BRAND}` : `Log in · ${BRAND}`;
-  applyStyle(null);
   setShell('auth');
   try { history.replaceState(null, '', registering ? '#signup' : location.pathname); } catch { /* ignore */ }
-  let chosenStyle = null;
-  const pickErr = h('p', { class: 'field-error', role: 'alert' });
-  const picker = stylePicker(null, (id) => { chosenStyle = id; pickErr.textContent = ''; });
 
   const shopName = h('input', { type: 'text', autocomplete: 'organization', autocapitalize: 'words' });
   const slug = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
@@ -124,10 +103,6 @@ function showAuth(mode) {
   const form = h('form', { novalidate: true, onsubmit: async (e) => {
     e.preventDefault();
     formError.textContent = '';
-    if (registering && !chosenStyle) {
-      pickErr.textContent = 'Choose the look for your booking page. You can change it later.';
-      return picker.querySelector('input').focus();
-    }
     let firstBad = null;
     for (const [input, check] of byInput) {
       const msg = check(input.value);
@@ -140,7 +115,7 @@ function showAuth(mode) {
     submit.textContent = registering ? 'Creating…' : 'Logging in…';
     try {
       const body = registering
-        ? { email: email.value.trim(), password: password.value, businessName: shopName.value.trim(), slug: slug.value, phone: phone.value.trim() || undefined, style: chosenStyle }
+        ? { email: email.value.trim(), password: password.value, businessName: shopName.value.trim(), slug: slug.value, phone: phone.value.trim() || undefined }
         : { email: email.value.trim(), password: password.value };
       const res = await api(registering ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body });
       S.token = res.token;
@@ -156,7 +131,6 @@ function showAuth(mode) {
     registering
       ? [
         h('fieldset', { class: 'group' }, h('legend', null, 'Your shop'), ...nodes.slice(0, 3).flat()),
-        h('div', { class: 'group' }, picker, pickErr),
         h('fieldset', { class: 'group' }, h('legend', null, 'Your login'), ...nodes.slice(3).flat()),
       ]
       : nodes.flat(),
@@ -194,7 +168,7 @@ const TABS = [
   ['bookings', 'Bookings', 'calendar', bookingsView],
   ['services', 'Services', 'scissors', servicesView],
   ['hours', 'Hours', 'clock', hoursView],
-  ['look', 'Look', 'palette', lookView],
+  ['look', 'Photos', 'image', lookView],
 ];
 
 function showApp() {
@@ -203,7 +177,7 @@ function showApp() {
   const view = h('div');
   const nav = h('nav', { class: 'tabs', 'aria-label': 'Sections' },
     TABS.map(([id, label, ic]) => h('button', { type: 'button', 'data-tab': id, onclick: () => go(id) },
-      icon(id === 'services' ? styleInfo(S.shop.style).icon : ic), label)));
+      icon(ic), label)));
   mount(app,
     h('header', { class: 'topbar' },
       (S.brand = h('span', { class: 'brand' }, logo(S.shop, true), h('span', null, S.shop.name))),
@@ -228,30 +202,14 @@ function go(tab) {
 
 async function lookView(view) {
   const shareUrl = `${location.origin}/b/${S.shop.slug}`;
-  const picker = stylePicker(S.shop.style, async (id) => {
-    const before = S.shop.style;
-    S.shop.style = id;
-    S.nav.querySelector('[data-tab="services"] .icon')?.replaceWith(icon(styleInfo(id).icon));
-    try {
-      await call('/api/owner/shop', { method: 'PATCH', body: { style: id } });
-      toast('Look updated');
-    } catch (e) {
-      S.shop.style = before;
-      applyStyle(before);
-      S.nav.querySelector('[data-tab="services"] .icon')?.replaceWith(icon(styleInfo(before).icon));
-      toast(errorText(e), 'err');
-      go('look');
-    }
-  });
   mount(view,
-    h('h1', null, 'Look'),
-    h('p', { class: 'muted' }, 'This is how your booking page, your clients’ tickets and this dashboard look. A change shows up for clients straight away.'),
+    h('h1', null, 'Photos'),
+    h('p', { class: 'muted' }, 'Add your cover photo and logo. They show at the top of your booking page and on your clients’ tickets. A change shows up for clients straight away.'),
     h('section', { class: 'submit-row', 'aria-labelledby': 'h-photos' },
       h('h2', { id: 'h-photos' }, 'Your photos'),
       h('div', { class: 'panel' },
         photoSlot('cover', 'Cover photo', 'Your best work or your shop front. Wide photos work best.'),
         photoSlot('logo', 'Logo', 'A square picture. It is shown as a circle.'))),
-    h('div', { class: 'submit-row' }, picker),
     h('p', { class: 'submit-row' },
       h('a', { class: 'btn secondary', href: shareUrl, target: '_blank', rel: 'noopener' }, 'See your booking page')));
 }
@@ -530,7 +488,7 @@ async function servicesView(view) {
   }
 
   function openForm(existing) {
-    const name = h('input', { type: 'text', autocomplete: 'off', placeholder: `e.g. ${styleInfo(S.shop.style).example}`, value: existing?.name ?? '' });
+    const name = h('input', { type: 'text', autocomplete: 'off', placeholder: 'e.g. Haircut', value: existing?.name ?? '' });
     const price = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '120', value: existing ? String(existing.priceCents / 100) : '' });
     const durations = Array.from({ length: 16 }, (_, i) => (i + 1) * 15);
     const duration = h('select', { value: existing?.durationMin ?? 30 }, durations.map((m) => h('option', { value: m }, durationLabel(m))));

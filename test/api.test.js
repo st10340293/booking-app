@@ -186,7 +186,6 @@ test('booking flow end to end', { skip }, async (t) => {
     const r = await call('GET', `/api/bookings/${bookingToken}`);
     assert.equal(r.status, 200);
     assert.equal(r.data.status, 'confirmed');
-    assert.equal(r.data.style, 'barber'); // the ticket wears the shop's style
     assert.equal(r.data.canCancel, true);
     assert.equal(r.data.businessPhone, null);
     assert.equal((await call('GET', '/api/bookings/not-a-token')).status, 404);
@@ -282,7 +281,7 @@ test('pages and scripts are served with strict headers', { skip }, async () => {
     assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(res.headers.get('x-frame-options'), 'DENY');
   }
-  for (const path of ['/app.css', '/themes.css', '/common.js', '/book.js', '/manage.js', '/owner.js', '/shared/phone.js', '/fonts/hanken-grotesk-latin-wght-normal.woff2', '/fonts/oswald-latin-wght-normal.woff2', '/fonts/cormorant-garamond-latin-wght-normal.woff2', '/fonts/outfit-latin-wght-normal.woff2', '/fonts/josefin-sans-latin-wght-normal.woff2']) {
+  for (const path of ['/app.css', '/common.js', '/book.js', '/manage.js', '/owner.js', '/shared/phone.js', '/fonts/hanken-grotesk-latin-wght-normal.woff2', '/fonts/cormorant-garamond-latin-wght-normal.woff2']) {
     assert.equal((await fetch(base + path)).status, 200, path);
   }
   assert.match((await fetch(base + '/shared/phone.js')).headers.get('content-type'), /javascript/);
@@ -291,7 +290,7 @@ test('pages and scripts are served with strict headers', { skip }, async () => {
   const html = await root.text();
   assert.match(html, /<h1[^>]*>Online booking for barbershops/);
   assert.doesNotMatch(html, /style=|<style|<script/); // strict CSP: no inline code or styles on the landing page
-  for (const path of ['/landing.css', '/auth.css', '/img/barber.webp', '/img/salon.webp', '/img/nails.webp', '/img/makeup.webp', '/img/about.webp', '/img/phone-barber.webp', '/img/phone-salon.webp', '/img/phone-nails.webp', '/img/phone-makeup.webp']) {
+  for (const path of ['/landing.css', '/auth.css', '/img/barber.webp', '/img/salon.webp', '/img/nails.webp', '/img/makeup.webp', '/img/about.webp', '/img/phone-barber.webp', '/img/phone-salon.webp', '/img/phone-nails.webp']) {
     assert.equal((await fetch(base + path)).status, 200, path);
   }
   for (const m of html.matchAll(/(?:src|href)="(\/[^"#]*)/g)) {
@@ -308,31 +307,16 @@ test('owner shop endpoint', { skip }, async () => {
   const login = await call('POST', '/api/auth/login', { body: { email: 'owner@example.com', password: 'correct horse' } });
   const r = await call('GET', '/api/owner/shop', { token: login.data.token });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data, { name: 'Fade Kings', slug: 'fade-kings', style: 'barber', images: { cover: null, logo: null }, phone: '+27825550100' });
+  assert.deepEqual(r.data, { name: 'Fade Kings', slug: 'fade-kings', images: { cover: null, logo: null }, phone: '+27825550100' });
 });
 
-test('shop style: default, change, validation, shown to clients', { skip }, async () => {
-  const login = await call('POST', '/api/auth/login', { body: { email: 'owner@example.com', password: 'correct horse' } });
-  const token = login.data.token;
-  assert.equal((await call('GET', '/api/b/fade-kings')).data.style, 'barber');
-  assert.equal((await call('PATCH', '/api/owner/shop', { body: { style: 'makeup' } })).status, 401);
-  for (const bad of [undefined, '', 'goth', 42, null]) {
-    const r = await call('PATCH', '/api/owner/shop', { token, body: { style: bad } });
-    assert.equal(r.status, 400, String(bad));
-    assert.equal(r.data.error, 'invalid_style');
-  }
-  for (const style of ['salon', 'nails', 'makeup', 'barber']) {
-    assert.equal((await call('PATCH', '/api/owner/shop', { token, body: { style } })).status, 200);
-    assert.equal((await call('GET', '/api/owner/shop', { token })).data.style, style);
-    assert.equal((await call('GET', '/api/b/fade-kings')).data.style, style);
-  }
-  // register picks a style; an unknown one is refused; none given means barber
-  const reg = (body) => call('POST', '/api/auth/register', { body: { password: 'long enough pw', ...body } });
-  assert.equal((await reg({ email: 'bad@example.com', businessName: 'Bad', slug: 'bad-style', style: 'neon' })).data.error, 'invalid_style');
-  assert.equal((await reg({ email: 'nails@example.com', businessName: 'Glossy', slug: 'glossy-nails', style: 'nails' })).status, 201);
-  assert.equal((await call('GET', '/api/b/glossy-nails')).data.style, 'nails');
-  assert.equal((await reg({ email: 'plain@example.com', businessName: 'Plain', slug: 'plain-shop' })).status, 201);
-  assert.equal((await call('GET', '/api/b/plain-shop')).data.style, 'barber');
+test('shop style is gone: register ignores it, PATCH /shop is not a route', { skip }, async () => {
+  const made = await call('POST', '/api/auth/register', { body: { email: 'neutral@example.com', password: 'correct horse', businessName: 'Neutral', slug: 'neutral-shop', style: 'neon' } });
+  assert.equal(made.status, 201);
+  const token = made.data.token;
+  assert.equal('style' in (await call('GET', '/api/b/neutral-shop')).data, false);
+  assert.equal('style' in (await call('GET', '/api/owner/shop', { token })).data, false);
+  assert.equal((await call('PATCH', '/api/owner/shop', { token, body: { style: 'salon' } })).status, 404);
 });
 
 test('malformed input never 500s', { skip }, async () => {

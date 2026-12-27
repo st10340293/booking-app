@@ -1,6 +1,6 @@
 # Booking and Reminders App
 
-Booking link for barbershops, salons, nail shops and makeup artists. Each shop picks a look (barber, salon, nails, makeup) that dresses its client pages and owner dashboard. Node API on plain Postgres, plain-JS frontend (no build step). Name: Chairtime, mark in `public/logo-mark.svg` (one constant, `BRAND` in `public/common.js`).
+Booking link for barbershops, salons, nail shops and makeup artists. One neutral design for every trade; each shop adds its own cover photo and logo. Node API on plain Postgres, plain-JS frontend (no build step). Name: Chairtime, mark in `public/logo-mark.svg` (one constant, `BRAND` in `public/common.js`).
 Spec: the BA Pack doc.
 
 ## Run it
@@ -19,7 +19,7 @@ First use: register at `/owner`, add a service, set hours. Share the booking lin
 
 | Path | Who | What |
 | --- | --- | --- |
-| `/owner` | Shop owner | Login, bookings by day, added bookings, services, hours, time off, Look (style picker) |
+| `/owner` | Shop owner | Login, bookings by day, added bookings, services, hours, time off, Photos (cover and logo) |
 | `/b/:slug` | Client | Pick service, day, time, book |
 | `/manage/:token` | Client | View or cancel booking (link given at booking) |
 
@@ -38,14 +38,14 @@ Public (no login)
 
 | Method | Path | What |
 | --- | --- | --- |
-| GET | `/api/b/:slug` | Shop name, phone, style, active services |
+| GET | `/api/b/:slug` | Shop name, phone, image versions, active services |
 | GET | `/api/b/:slug/img/:kind` | Cover or logo image. 404 if none |
 | GET | `/api/b/:slug/slots?serviceId=&date=YYYY-MM-DD` | Free slots for one local day |
 | POST | `/api/b/:slug/bookings` | `{serviceId, startsAt, name, phone, consent:true}`. 409 `slot_taken` if lost the race |
 | GET | `/api/bookings/:token` | Booking details, `canCancel`, shop phone after cutoff |
 | POST | `/api/bookings/:token/cancel` | Cancel from SMS link |
 
-Auth: `POST /api/auth/register` (accepts `style`: barber, salon, nails or makeup; default barber), `POST /api/auth/login`. Both return `{token, slug}`.
+Auth: `POST /api/auth/register`, `POST /api/auth/login`. Both return `{token, slug}`.
 
 Owner (header `Authorization: Bearer <token>`)
 
@@ -54,9 +54,8 @@ Owner (header `Authorization: Bearer <token>`)
 | GET | `/api/owner/bookings?date=&days=` | Day or range list, with client no-show count |
 | POST | `/api/owner/bookings` | Walk-in or phone booking, skips lead time |
 | PATCH | `/api/owner/bookings/:id` | `{status: completed / no_show / cancelled}` |
-| GET | `/api/owner/shop` | Name, slug, style, phone for the logged-in shop |
+| GET | `/api/owner/shop` | Name, slug, image versions, phone for the logged-in shop |
 | PUT, DELETE | `/api/owner/shop/image/:kind` | `kind` is `cover` or `logo`. PUT sends the raw JPG, PNG or WebP bytes (max 1.5 MB, type checked from the bytes) |
-| PATCH | `/api/owner/shop` | `{style}`. 400 `invalid_style` if not one of the four |
 | GET, POST, PATCH | `/api/owner/services` | List, add, edit or deactivate |
 | GET, PUT | `/api/owner/working-hours` | PUT replaces the whole week |
 | GET, POST, DELETE | `/api/owner/time-off` | Block dates. Does not cancel existing bookings |
@@ -66,8 +65,8 @@ Owner (header `Authorization: Bearer <token>`)
 - `db/schema.sql` tables, overlap constraint, `create_booking`, `cancel_booking`
 - `src/slots.js`, `src/phone.js`, `src/reminders.js` pure logic
 - `src/app.js` routes. `src/server.js` starts it. `src/auth.js` scrypt passwords and JWT
-- `public/` frontend: `common.js` shared helpers, `app.css`, one html + js per page, `themes.css` the four style packs (`html[data-style=...]` overrides tokens from `app.css`), `fonts/` self-hosted (OFL: Hanken Grotesk, Oswald, Cormorant Garamond, Outfit, Josefin Sans)
-- `PRODUCT.md` product context, `DESIGN.md` the four style worlds
+- `public/` frontend: `common.js` shared helpers, `app.css`, one html + js per page, `fonts/` self-hosted (OFL: Hanken Grotesk, Cormorant Garamond)
+- `PRODUCT.md` product context, `DESIGN.md` the one design
 - `db/migrations/` idempotent upgrade files
 - `scripts/migrate.js` applies the schema or upgrades an existing database
 - `supabase/schema.sql` older Supabase variant, unused here
@@ -83,7 +82,7 @@ Owner (header `Authorization: Bearer <token>`)
 
 ## Pages
 
-- `/` landing page (`public/index.html`, `landing.css`, no JavaScript). Pictures are in `public/img/`: five illustrations and four screenshots of example booking pages. The example shops are made up. Swap in your own photos when you have them.
+- `/` landing page (`public/index.html`, `landing.css`, no JavaScript). Pictures are in `public/img/`: five illustrations and three screenshots of example booking pages. The example shops are made up. Swap in your own photos when you have them.
 - `/owner` login, `/owner#signup` sign up (`auth.css`), then the dashboard.
 - `/b/<slug>` booking page, `/manage/<token>` client manage page.
 - "Chairtime" is the name (no trademark or domain search done). It is in `public/index.html`, `landing.css`, `owner.js` (`BRAND` in `common.js`) and the page titles.

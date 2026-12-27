@@ -16,8 +16,8 @@ Vanilla JS (ES modules), no build step. Static files in `public/` served by the 
 ## Product Purpose
 Cut no-shows and back-and-forth chat for small South African beauty and grooming businesses. Owner shares one link; clients book free slots; the database makes double-booking impossible. Success: pilot shops drop no-shows under 8% and 3 of 10 convert to paid.
 
-## Per-shop look
-Each shop picks one of four styles (barber, salon, nails, makeup) at sign-up and can change it in the Look tab. Stored as `businesses.style`. See DESIGN.md.
+## One look
+Every shop uses the same neutral design. A shop makes it its own with a cover photo and logo (Photos tab). See DESIGN.md.
 
 ## Positioning
 Built for SA small shops: works on weak data, +27 phone numbers, rand pricing, POPIA-style SMS consent, owner adds walk-ins by hand.
