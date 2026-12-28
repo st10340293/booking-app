@@ -51,6 +51,8 @@ const PATHS = {
   scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8l11 9M8.5 16l11-9"/>',
   logout: '<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
 };
 
@@ -86,7 +88,7 @@ export async function prepareImage(file, kind) {
 
 /** Small bar for ticket and manage pages: logo and shop name. */
 export function shopBar(shop) {
-  return h('div', { class: 'row shop-bar' }, logo(shop, true), h('span', { class: 'brand' }, shop.name));
+  return h('div', { class: 'row shop-bar' }, logo(shop, true), h('span', { class: 'brand' }, shop.name), themeButton('push'));
 }
 
 /** URL of a shop image. The version number busts the cache after a change. */
@@ -107,12 +109,20 @@ export function shopHero(shop) {
   const cover = h('div', { class: `hero-cover${shop.images?.cover ? '' : ' plain'}` },
     shop.images?.cover
       ? h('img', { src: imageUrl(shop.slug, 'cover', shop.images.cover), alt: '', width: 640, height: 360, fetchpriority: 'high' })
-      : null);
+      : null,
+    themeButton('float'));
   return h('header', { class: 'hero' }, cover,
     h('div', { class: 'hero-id' }, logo(shop),
       h('div', { class: 'hero-text' },
         h('h1', null, shop.name),
         shop.phone ? h('a', { class: 'phone-link', href: `tel:${shop.phone}` }, icon('phone'), prettyPhone(shop.phone)) : null)));
+}
+
+/** Light and dark switch. theme.js listens for clicks on [data-theme-toggle]. */
+export function themeButton(extra = '') {
+  const b = h('button', { class: `theme-btn ${extra}`.trim(), type: 'button', 'aria-label': 'Dark mode', 'aria-pressed': String(document.documentElement.dataset.theme === 'dark') }, icon('moon'), icon('sun'));
+  b.setAttribute('data-theme-toggle', '');
+  return b;
 }
 
 export function icon(name) {

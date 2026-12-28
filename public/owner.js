@@ -1,7 +1,7 @@
 import {
   api, h, mount, icon, field, setFieldError, toast, errorText, focusHeading,
   BRAND, money, fmtTime, fmtShortDate, localDate, addDays, longDateFromStr, toIso, prettyPhone, statusChip,
-  logo, imageUrl, prepareImage,
+  logo, themeButton, imageUrl, prepareImage,
 } from './common.js';
 import { normalisePhone } from '/shared/phone.js';
 
@@ -149,6 +149,7 @@ function showAuth(mode) {
         h('li', null, 'A booked time cannot be booked twice'),
         h('li', null, 'Prices in rand, times in South African time'))),
     h('section', { class: 'auth-panel' },
+      h('div', { class: 'auth-tools' }, themeButton()),
       h('a', { class: 'auth-back', href: '/' }, '← Back to home'),
       h('h1', null, registering ? 'Create your booking page' : 'Welcome back'),
       h('p', { class: 'muted lede' }, registering
@@ -181,7 +182,7 @@ function showApp() {
   mount(app,
     h('header', { class: 'topbar' },
       (S.brand = h('span', { class: 'brand' }, logo(S.shop, true), h('span', null, S.shop.name))),
-      h('button', { class: 'btn secondary small', onclick: logout }, icon('logout'), 'Log out')),
+      h('div', { class: 'row' }, themeButton(), h('button', { class: 'btn secondary small', onclick: logout }, icon('logout'), 'Log out'))),
     nav, view);
   S.view = view;
   S.nav = nav;

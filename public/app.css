@@ -37,6 +37,9 @@
   --toast-fg: #ffffff;
   --hero-from: #e4dccb;
   --hero-to: #f4efe6;
+  --brand: #1f4d3a;
+  --on-brand: #f4efe6;
+  --on-brand-2: #d7e3d9;
 
   --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -50,6 +53,35 @@
   --bw: 1px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow: 0 1px 2px rgb(20 20 30 / 0.06), 0 8px 20px rgb(20 20 30 / 0.08);
+}
+
+/* Dark: warm charcoal, set by theme.js (saved choice, else the device setting). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14130f;
+  --surface: #1d1b17;
+  --sunken: #0f0e0b;
+  --ink: #efe9dc;
+  --ink-2: #b6ad9c;
+  --line: #2f2b24;
+  --line-strong: #857c6c;
+  --accent: #8cc3a2;
+  --accent-hover: #a6d4bb;
+  --on-accent: #10241a;
+  --accent-soft: #213329;
+  --focus: #8cc3a2;
+  --ok: #7ccf9d;
+  --ok-soft: #1b2f23;
+  --warn: #e3b45a;
+  --warn-soft: #33280f;
+  --danger: #f2948b;
+  --danger-soft: #3b1e1b;
+  --on-danger: #1a0a08;
+  --toast-bg: #efe9dc;
+  --toast-fg: #14130f;
+  --hero-from: #231f18;
+  --hero-to: #14130f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.45);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -325,3 +357,16 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); out
 .file-btn { position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
 .file-btn:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Light and dark switch. Two icons inside; the moon shows in light, the sun in dark. */
+.theme-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; border: var(--bw) solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background 0.15s var(--ease); }
+.theme-btn:hover { background: var(--sunken); }
+.theme-btn:active { transform: scale(0.96); }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn > :nth-child(2) { display: none; }
+:root[data-theme="dark"] .theme-btn > :nth-child(1) { display: none; }
+:root[data-theme="dark"] .theme-btn > :nth-child(2) { display: inline-grid; }
+:root[data-theme="dark"] .theme-btn > svg:nth-child(2) { display: block; }
+.theme-btn.float { position: absolute; top: 12px; right: 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.theme-btn.push { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) { .theme-btn { transition: none; } .theme-btn:active { transform: none; } }

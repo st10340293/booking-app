@@ -289,8 +289,9 @@ test('pages and scripts are served with strict headers', { skip }, async () => {
   assert.equal(root.status, 200);
   const html = await root.text();
   assert.match(html, /<h1[^>]*>Online booking for barbershops/);
-  assert.doesNotMatch(html, /style=|<style|<script/); // strict CSP: no inline code or styles on the landing page
-  for (const path of ['/landing.css', '/auth.css', '/img/barber.webp', '/img/salon.webp', '/img/nails.webp', '/img/makeup.webp', '/img/about.webp', '/img/phone-barber.webp', '/img/phone-salon.webp', '/img/phone-nails.webp']) {
+  assert.doesNotMatch(html, /style=|<style|<script(?![^>]*\ssrc=)/); // strict CSP: no inline code or styles; scripts only as files
+  assert.match(html, /<script src="\/theme\.js">/);
+  for (const path of ['/landing.css', '/auth.css', '/theme.js', '/img/barber.webp', '/img/salon.webp', '/img/nails.webp', '/img/makeup.webp', '/img/about.webp', '/img/phone-barber.webp', '/img/phone-salon.webp', '/img/phone-nails.webp']) {
     assert.equal((await fetch(base + path)).status, 200, path);
   }
   for (const m of html.matchAll(/(?:src|href)="(\/[^"#]*)/g)) {

@@ -87,6 +87,9 @@ Owner (header `Authorization: Bearer <token>`)
 - `/b/<slug>` booking page, `/manage/<token>` client manage page.
 - "Chairtime" is the name (no trademark or domain search done). It is in `public/index.html`, `landing.css`, `owner.js` (`BRAND` in `common.js`) and the page titles.
 
+## Dark mode
+Light and dark follow the device setting, with a switch on every page. The choice is saved in the browser. See DESIGN.md.
+
 ## Deploy for real-shop testing
 
 Hosts set environment variables, so use the `:prod` scripts (no `.env` file).
